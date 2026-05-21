@@ -91,4 +91,30 @@ object ChimeScheduler {
         while (!next.isAfter(from)) next = next.plusMinutes(15)
         return next
     }
+
+    /**
+     * Returns the next quarter-hour boundary after [from] that would actually
+     * play a chime — one whose minute has at least one armed per-clip toggle
+     * and that is not inside the quiet-hours window. Returns null if no such
+     * quarter exists in the next two days (e.g. all clips off, or a quiet
+     * window covering all 24 hours).
+     */
+    fun nextScheduledChime(from: LocalDateTime, settings: Settings): LocalDateTime? {
+        var t = nextQuarterHour(from)
+        val horizon = from.plusDays(2)
+        while (t.isBefore(horizon)) {
+            val playableMinute = when (t.minute) {
+                0  -> settings.playTop || settings.playHourToll
+                15 -> settings.playQuarter
+                30 -> settings.playHalf
+                45 -> settings.playQuarter
+                else -> false
+            }
+            if (playableMinute && !settings.isInQuietHours(t.toLocalTime())) {
+                return t
+            }
+            t = t.plusMinutes(15)
+        }
+        return null
+    }
 }

@@ -262,8 +262,9 @@ class MainActivity : AppCompatActivity() {
         homeSsidLayout.isEnabled = homeFieldEnabled
         homeSsidInput.isEnabled  = homeFieldEnabled
 
-        val next = ChimeScheduler.nextQuarterHour(LocalDateTime.now())
-        nextLabel.text = if (settings.enabled)
+        val next = if (settings.enabled)
+            ChimeScheduler.nextScheduledChime(LocalDateTime.now(), settings) else null
+        nextLabel.text = if (next != null)
             getString(R.string.next_chime, next.format(nextChimeFormatter))
         else
             getString(R.string.chimes_off)
