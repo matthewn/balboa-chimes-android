@@ -51,7 +51,11 @@ import androidx.core.app.NotificationManagerCompat
  */
 object ChimePlayer {
     private const val TAG = "ChimePlayer"
-    private const val WAKELOCK_TIMEOUT_MS = 30_000L  // generous ceiling
+    // Ceiling for the wake lock backing a single chime sequence. The longest
+    // sequence is the noon/midnight strike (top + 12 dings ≈ 35s with our
+    // current clips); 90s leaves comfortable headroom for slower devices and
+    // any future re-recording without risking a Doze-induced cutoff.
+    private const val WAKELOCK_TIMEOUT_MS = 90_000L
 
     // Bumped from "balboa_chime_playback" to lift the channel out of the
     // shade's "Silent notifications" group: that grouping is driven by
