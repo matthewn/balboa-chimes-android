@@ -15,8 +15,9 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
-    <!-- Used only to post the "Balboa Chimes is playing" notification with a
-         Stop action while a scheduled chime sequence is in flight. -->
+    <!-- Used to post the "Balboa Chimes" notification with a Stop action
+         while a chime sequence is in flight — both scheduled fires and the
+         in-app test button use this path. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- "Only at home" gating: read the SSID of the currently-connected Wi-Fi

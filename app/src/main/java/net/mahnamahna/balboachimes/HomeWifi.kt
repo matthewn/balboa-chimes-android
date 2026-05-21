@@ -9,8 +9,12 @@ import android.util.Log
  * the device is "at home" per the user's configured SSID.
  *
  * On Android 14+ reading the connected SSID requires ACCESS_FINE_LOCATION at
- * runtime — without fine-location, the system returns "<unknown ssid>" even
- * when NEARBY_WIFI_DEVICES is granted.
+ * runtime — without it, the system returns "<unknown ssid>" even when
+ * NEARBY_WIFI_DEVICES is granted. For [shouldPlay] called from ChimeReceiver
+ * (background, no foreground activity), ACCESS_BACKGROUND_LOCATION is
+ * additionally required; without it the background read returns the same
+ * sentinel and every scheduled chime is silently skipped. MainActivity owns
+ * the runtime-permission staircase that requests both.
  *
  * Implementation note: the two Android Wi-Fi APIs that look equivalent are
  * not. ConnectivityManager.getNetworkCapabilities(...).transportInfo returns

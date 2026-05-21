@@ -54,9 +54,10 @@ class MainActivity : AppCompatActivity() {
     private val nextChimeFormatter = DateTimeFormatter.ofPattern("EEE h:mm a", Locale.getDefault())
 
     // Session-scoped tracker for the background-location permission staircase.
-    // True while we've shown the rationale dialog or directed the user to
-    // system Settings; lets onResume distinguish "first time / fresh upgrade"
-    // from "user returning after we sent them out".
+    // Set to true only when we navigate the user away from our activity to
+    // system Settings via startActivity — the runtime-permission flow uses a
+    // launcher and doesn't need this. Lets onResume tell "first time / fresh
+    // upgrade" apart from "user returning after we sent them out".
     private var bgLocationStaircaseInFlight = false
 
     private val requestNotificationPermission =
@@ -145,16 +146,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         topSwitch.isChecked = settings.playTop
-        topSwitch.setOnCheckedChangeListener { _, on -> settings.playTop = on }
+        topSwitch.setOnCheckedChangeListener { _, on -> settings.playTop = on; refresh() }
 
         hourSwitch.isChecked = settings.playHourToll
-        hourSwitch.setOnCheckedChangeListener { _, on -> settings.playHourToll = on }
+        hourSwitch.setOnCheckedChangeListener { _, on -> settings.playHourToll = on; refresh() }
 
         halfSwitch.isChecked = settings.playHalf
-        halfSwitch.setOnCheckedChangeListener { _, on -> settings.playHalf = on }
+        halfSwitch.setOnCheckedChangeListener { _, on -> settings.playHalf = on; refresh() }
 
         quarterSwitch.isChecked = settings.playQuarter
-        quarterSwitch.setOnCheckedChangeListener { _, on -> settings.playQuarter = on }
+        quarterSwitch.setOnCheckedChangeListener { _, on -> settings.playQuarter = on; refresh() }
 
         quietSwitch.isChecked = settings.quietEnabled
         quietSwitch.setOnCheckedChangeListener { _, on ->

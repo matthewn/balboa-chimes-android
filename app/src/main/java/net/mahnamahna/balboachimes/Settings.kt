@@ -6,12 +6,14 @@ import java.time.LocalTime
 /**
  * Thin wrapper around SharedPreferences for the app's persistent state:
  *   - enabled: master on/off
- *   - quietStart / quietEnd: the no-chime window, stored as minutes-since-midnight
- *   - quietEnabled: whether the quiet window is honored
- *   - playTop / playHourToll / playHalf / playQuarter: which chimes are armed
+ *   - quietStart / quietEnd / quietEnabled: the no-chime window (stored as
+ *     minutes-since-midnight) and whether it's honored
+ *   - playTop / playHourToll / playHalf / playQuarter: which clips are armed
+ *   - onlyAtHome / homeSsid: gate playback on being connected to a specific
+ *     Wi-Fi network
  *
- * Quiet hours can wrap around midnight (e.g. 22:00 to 07:00). The contains()
- * helper handles both wrapping and non-wrapping ranges.
+ * Quiet hours can wrap around midnight (e.g. 22:00 to 07:00); [isInQuietHours]
+ * handles both wrapping and non-wrapping ranges.
  */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

@@ -42,11 +42,12 @@ import androidx.core.app.NotificationManagerCompat
  * Only one sequence runs at a time: starting a new one cancels any in-flight
  * playback first. Callers can also cancel explicitly via [stop].
  *
- * When [playSequence] is invoked with `showNotification = true` (the
- * scheduled-chime path), a silent, low-importance notification with a "Stop
- * chimes" action is posted for the lifetime of the sequence so the user can
- * silence playback without opening the app. The test button path passes
- * `false` since the in-app Stop button is already on screen.
+ * When [playSequence] is invoked with `showNotification = true`, a silent
+ * (no-sound, no-vibrate) notification with a "Stop chimes" action is posted
+ * for the lifetime of the sequence so the user can silence playback without
+ * opening the app. Both scheduled chimes and the in-app test button pass
+ * true — the test exercises the same notification path on purpose, so a
+ * user can verify the Stop-chimes affordance without waiting for a real fire.
  */
 object ChimePlayer {
     private const val TAG = "ChimePlayer"
@@ -84,9 +85,10 @@ object ChimePlayer {
 
     /**
      * @param resIds Raw resource IDs to play in order (e.g. [R.raw.top, R.raw.ding, R.raw.ding, R.raw.ding]).
-     * @param showNotification Post a "Balboa Chimes — Playing chimes…" notification with
-     *                         a Stop action for the duration of the sequence. Use for
-     *                         scheduled chimes; pass false from in-app test playback.
+     * @param showNotification Post a "Balboa Chimes" notification with a Stop
+     *                         action for the duration of the sequence. Both
+     *                         scheduled chimes and the in-app test currently
+     *                         pass true.
      * @param onDone Invoked on the main thread after the last clip finishes or
      *               if playback is skipped/aborted. Use it to release any
      *               broadcast wake lock the caller holds.
