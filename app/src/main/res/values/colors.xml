@@ -1,0 +1,8 @@
+<resources>
+    <!--
+        A dark, saturated blue used as the app's accent color. Chosen to be
+        readable against both light and dark Material3 surfaces, including a
+        true-black OLED background.
+    -->
+    <color name="balboa_blue">#1565C0</color>
+</resources>

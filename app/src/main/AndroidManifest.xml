@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Wake the device briefly to play the chime -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Reschedule alarms after reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Exact alarms: required for on-the-minute scheduling.
+         SCHEDULE_EXACT_ALARM is for API 31-32; USE_EXACT_ALARM is for API 33+
+         and is granted automatically (no user prompt) for apps whose core
+         purpose is timing/alarms, which fits us. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Used only to post the "Balboa Chimes is playing" notification with a
+         Stop action while a scheduled chime sequence is in flight. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- "Only at home" gating: read the SSID of the currently-connected Wi-Fi
+         network and compare against the user-configured home SSID.
+         ACCESS_FINE_LOCATION is required because Android 14+ unconditionally
+         redacts SSID and BSSID for apps without fine-location grant — even
+         with NEARBY_WIFI_DEVICES granted and regardless of the
+         neverForLocation flag. The app does not call any location API; the
+         permission is solely the key Android requires to unlock Wi-Fi SSID
+         reads on modern OS versions. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Required so chimes fired by AlarmManager (no foreground activity) can
+         still read the connected SSID. Without this, "Only while using the
+         app" mode redacts SSID reads in the background and gating silently
+         silences every scheduled chime. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Carillon">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Fires when an alarm goes off -->
+        <receiver
+            android:name=".ChimeReceiver"
+            android:exported="false" />
+
+        <!-- Reschedules everything after a reboot -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Derived from chimes.svg (SVG Repo). The wrapping <group> scales the
+    original 512-unit SVG content down to about 82 of the 108-dp adaptive-icon
+    viewport, centers it, and applies a negative scaleX to mirror the image
+    horizontally so the longest chime hangs on the left.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="-0.16"
+        android:scaleY="0.16"
+        android:translateX="95"
+        android:translateY="13">
+
+        <!-- Top rack -->
+        <path
+            android:fillColor="#3A88D6"
+            android:pathData="M442.594,132.381h-93.297H256h-93.297H69.406H5.737V68.536c0-14.184,11.486-25.669,25.657-25.669h28.456c8.308,0,16.365-1.992,23.564-5.673c7.199-3.669,13.528-9.027,18.395-15.76C111.541,7.968,127.149,0,143.766,0h224.468c16.604,0,32.213,7.968,41.946,21.433c9.746,13.465,25.342,21.433,41.959,21.433h28.456c14.171,0,25.669,11.486,25.669,25.669v63.846H442.594z"/>
+
+        <!-- Hanging cords -->
+        <path
+            android:fillColor="#4D4D4D"
+            android:pathData="M69.402,207.17c-3.482,0-6.304-2.823-6.304-6.304V90.776c0-3.481,2.822-6.304,6.304-6.304s6.304,2.823,6.304,6.304v110.091C75.706,204.347,72.884,207.17,69.402,207.17z"/>
+        <path
+            android:fillColor="#4D4D4D"
+            android:pathData="M162.699,207.17c-3.482,0-6.304-2.823-6.304-6.304V90.776c0-3.481,2.822-6.304,6.304-6.304s6.304,2.823,6.304,6.304v110.091C169.003,204.347,166.181,207.17,162.699,207.17z"/>
+        <path
+            android:fillColor="#4D4D4D"
+            android:pathData="M255.996,207.17c-3.482,0-6.304-2.823-6.304-6.304V90.776c0-3.481,2.822-6.304,6.304-6.304s6.304,2.823,6.304,6.304v110.091C262.3,204.347,259.478,207.17,255.996,207.17z"/>
+        <path
+            android:fillColor="#4D4D4D"
+            android:pathData="M349.293,207.17c-3.482,0-6.304-2.823-6.304-6.304V90.776c0-3.481,2.822-6.304,6.304-6.304c3.482,0,6.304,2.823,6.304,6.304v110.091C355.597,204.347,352.776,207.17,349.293,207.17z"/>
+        <path
+            android:fillColor="#4D4D4D"
+            android:pathData="M442.591,207.17c-3.482,0-6.304-2.823-6.304-6.304V90.776c0-3.481,2.822-6.304,6.304-6.304c3.482,0,6.304,2.823,6.304,6.304v110.091C448.895,204.347,446.073,207.17,442.591,207.17z"/>
+
+        <!-- Gold chimes (originally <polygon>s in the SVG) -->
+        <path
+            android:fillColor="#F7B239"
+            android:pathData="M92.73,181.551L92.73,336.626L46.081,336.626L46.081,181.551L69.406,181.551Z"/>
+        <path
+            android:fillColor="#F7B239"
+            android:pathData="M186.027,181.551L186.027,383.779L139.378,383.779L139.378,181.551L162.703,181.551Z"/>
+        <path
+            android:fillColor="#F7B239"
+            android:pathData="M279.324,181.551L279.324,435.849L232.676,435.849L232.676,181.551L256,181.551Z"/>
+        <path
+            android:fillColor="#F7B239"
+            android:pathData="M372.622,181.551L372.622,477.921L325.973,477.921L325.973,181.551L349.297,181.551Z"/>
+        <path
+            android:fillColor="#F7B239"
+            android:pathData="M465.919,181.551L465.919,512L419.27,512L419.27,181.551L442.594,181.551Z"/>
+
+        <!-- Chime shading (originally a <g opacity="0.25"> wrapping rects) -->
+        <group android:alpha="0.25">
+            <path
+                android:fillColor="#4D4D4D"
+                android:pathData="M72.558,181.551h20.172v155.075h-20.172z"/>
+            <path
+                android:fillColor="#4D4D4D"
+                android:pathData="M165.855,181.551h20.172v202.228h-20.172z"/>
+            <path
+                android:fillColor="#4D4D4D"
+                android:pathData="M259.152,181.551h20.172v254.298h-20.172z"/>
+            <path
+                android:fillColor="#4D4D4D"
+                android:pathData="M352.449,181.551h20.172v296.37h-20.172z"/>
+            <path
+                android:fillColor="#4D4D4D"
+                android:pathData="M445.746,181.551h20.172v330.449h-20.172z"/>
+        </group>
+
+    </group>
+
+</vector>
