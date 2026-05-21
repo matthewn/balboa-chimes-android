@@ -2,9 +2,9 @@
     <string name="app_name">Balboa Chimes</string>
     <string name="enable_chimes">Play chimes</string>
     <string name="play_top">Play top-of-hour chimes</string>
-    <string name="play_hour">Chime the hour</string>
+    <string name="play_hour">Toll the hour</string>
     <string name="play_half">Play half hour chimes</string>
-    <string name="play_quarter">Play quarter-hour chimes</string>
+    <string name="play_quarter">Play quarter hour chimes</string>
     <string name="only_at_home">Only chime when on home Wi-Fi</string>
     <string name="home_ssid_hint">Home network name (SSID)</string>
     <string name="home_needs_android_13">Home Wi-Fi check requires Android 13 or newer.</string>
