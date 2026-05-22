@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
             // our prefs listener echoed the change into isChecked.
             if (settings.enabled != on) {
                 settings.enabled = on
-                if (on) ChimeScheduler.scheduleNext(this) else ChimeScheduler.cancel(this)
+                ChimeScheduler.scheduleNext(this)
             }
             refresh()
         }
@@ -234,25 +234,19 @@ class MainActivity : AppCompatActivity() {
         val cm = getSystemService(ConnectivityManager::class.java)
         cm?.registerDefaultNetworkCallback(networkCallback)
         settings.registerChangeListener(prefsListener)
+        enableSwitch.isChecked = settings.enabled
     }
 
     override fun onStop() {
         super.onStop()
         unregisterReceiver(ringerReceiver)
         val cm = getSystemService(ConnectivityManager::class.java)
-        try { cm?.unregisterNetworkCallback(networkCallback) } catch (_: Throwable) {}
+        try { cm?.unregisterNetworkCallback(networkCallback) } catch (_: IllegalArgumentException) {}
         settings.unregisterChangeListener(prefsListener)
     }
 
     override fun onResume() {
         super.onResume()
-        // Pick up any change the Quick Settings tile made while we were
-        // backgrounded. Setting isChecked to the value already in settings is
-        // a no-op for the listener; setting it to a different value fires the
-        // listener, which re-applies the (idempotent) schedule/cancel.
-        if (enableSwitch.isChecked != settings.enabled) {
-            enableSwitch.isChecked = settings.enabled
-        }
         refresh()
         // If we sent the user to system Settings for an all-time location
         // grant, this fires on their return. Confirm grant or revert cleanly.

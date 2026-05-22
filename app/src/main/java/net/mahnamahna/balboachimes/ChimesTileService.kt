@@ -1,6 +1,5 @@
 package net.mahnamahna.balboachimes
 
-import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
@@ -14,26 +13,20 @@ class ChimesTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        renderTile()
+        renderTile(Settings(applicationContext).enabled)
     }
 
     override fun onClick() {
         super.onClick()
         val settings = Settings(applicationContext)
-        val newState = !settings.enabled
-        settings.enabled = newState
-        if (newState) ChimeScheduler.scheduleNext(applicationContext)
-        else ChimeScheduler.cancel(applicationContext)
-        renderTile()
+        settings.enabled = !settings.enabled
+        ChimeScheduler.scheduleNext(applicationContext)
+        renderTile(settings.enabled)
     }
 
-    private fun renderTile() {
+    private fun renderTile(enabled: Boolean) {
         val tile = qsTile ?: return
-        val enabled = Settings(applicationContext).enabled
         tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_chime)
-        tile.label = getString(R.string.tile_label)
-        tile.contentDescription = getString(R.string.tile_label)
         tile.updateTile()
     }
 }
