@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.ConnectivityManager
@@ -100,6 +101,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    // Picks up master-toggle changes made by the QS tile while the activity
+    // is in the foreground (the QS drawer doesn't reliably fire onResume).
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == Settings.KEY_ENABLED) {
+            enableSwitch.isChecked = settings.enabled
+        }
+    }
+
     private val ringerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == AudioManager.RINGER_MODE_CHANGED_ACTION) {
@@ -144,9 +153,12 @@ class MainActivity : AppCompatActivity() {
 
         enableSwitch.isChecked = settings.enabled
         enableSwitch.setOnCheckedChangeListener { _, on ->
-            settings.enabled = on
-            if (on) ChimeScheduler.scheduleNext(this) else ChimeScheduler.cancel(this)
-            ChimesTileService.requestTileUpdate(this)
+            // Guard against re-entry when the QS tile flipped the setting and
+            // our prefs listener echoed the change into isChecked.
+            if (settings.enabled != on) {
+                settings.enabled = on
+                if (on) ChimeScheduler.scheduleNext(this) else ChimeScheduler.cancel(this)
+            }
             refresh()
         }
 
@@ -221,6 +233,7 @@ class MainActivity : AppCompatActivity() {
         )
         val cm = getSystemService(ConnectivityManager::class.java)
         cm?.registerDefaultNetworkCallback(networkCallback)
+        settings.registerChangeListener(prefsListener)
     }
 
     override fun onStop() {
@@ -228,6 +241,7 @@ class MainActivity : AppCompatActivity() {
         unregisterReceiver(ringerReceiver)
         val cm = getSystemService(ConnectivityManager::class.java)
         try { cm?.unregisterNetworkCallback(networkCallback) } catch (_: Throwable) {}
+        settings.unregisterChangeListener(prefsListener)
     }
 
     override fun onResume() {

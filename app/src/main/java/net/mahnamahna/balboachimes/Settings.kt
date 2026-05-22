@@ -1,6 +1,7 @@
 package net.mahnamahna.balboachimes
 
 import android.content.Context
+import android.content.SharedPreferences
 import java.time.LocalTime
 
 /**
@@ -65,6 +66,14 @@ class Settings(context: Context) {
         get() = prefs.getString(KEY_HOME_SSID, DEFAULT_HOME_SSID) ?: DEFAULT_HOME_SSID
         set(value) = prefs.edit().putString(KEY_HOME_SSID, value).apply()
 
+    fun registerChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
     /** Is the given time inside the quiet window? */
     fun isInQuietHours(now: LocalTime): Boolean {
         if (!quietEnabled) return false
@@ -82,7 +91,7 @@ class Settings(context: Context) {
 
     companion object {
         private const val PREFS = "carillon_prefs"
-        private const val KEY_ENABLED = "enabled"
+        const val KEY_ENABLED = "enabled"
         private const val KEY_QUIET_START = "quiet_start_min"
         private const val KEY_QUIET_END = "quiet_end_min"
         private const val KEY_QUIET_ENABLED = "quiet_enabled"
