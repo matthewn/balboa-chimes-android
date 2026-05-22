@@ -1,5 +1,10 @@
 <resources>
     <string name="app_name">Balboa Chimes</string>
+    <string name="info_title">About</string>
+    <string name="info_about">Balboa Chimes plays carillon-style chimes at times you specify. Its audio is a crude but serviceable recording of the chimes from the California Tower in Balboa Park in San Diego, California. Those chimes are produced by a Maas-Rowe carillon that has been in service since 1967.</string>
+    <string name="info_version">Version 1.0</string>
+    <string name="info_placeholder">Designed and crafted by Matthew E. Newton.</string>
+    <string name="info_image_desc">The California Tower and Building in beautiful Balboa Park, San Diego.</string>
     <string name="enable_chimes">Play chimes</string>
     <string name="play_top">Play top-of-hour chimes</string>
     <string name="play_hour">Toll the hour</string>
@@ -31,4 +36,5 @@
     <string name="status_vibrate">Vibrate mode — chimes will be silent</string>
     <string name="status_quiet">In quiet hours — chimes will be silent</string>
     <string name="status_not_home">Not on home Wi-Fi — chimes will be silent</string>
+    <string name="tile_label">Balboa Chimes</string>
 </resources>

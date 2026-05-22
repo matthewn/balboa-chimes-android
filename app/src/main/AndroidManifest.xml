@@ -55,10 +55,30 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".InfoActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
         <!-- Fires when an alarm goes off -->
         <receiver
             android:name=".ChimeReceiver"
             android:exported="false" />
+
+        <!-- Quick Settings tile mirroring the master "Play chimes" toggle.
+             The BIND_QUICK_SETTINGS_TILE permission and ACTION_QS_TILE
+             intent filter are what tell the system to expose this as a
+             user-addable tile in the QS drawer. -->
+        <service
+            android:name=".ChimesTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_chime"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- Reschedules everything after a reboot -->
         <receiver

@@ -16,6 +16,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -23,6 +25,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
@@ -121,6 +124,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         settings = Settings(this)
 
         enableSwitch  = findViewById(R.id.switch_enable)
@@ -142,6 +146,7 @@ class MainActivity : AppCompatActivity() {
         enableSwitch.setOnCheckedChangeListener { _, on ->
             settings.enabled = on
             if (on) ChimeScheduler.scheduleNext(this) else ChimeScheduler.cancel(this)
+            ChimesTileService.requestTileUpdate(this)
             refresh()
         }
 
@@ -227,6 +232,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Pick up any change the Quick Settings tile made while we were
+        // backgrounded. Setting isChecked to the value already in settings is
+        // a no-op for the listener; setting it to a different value fires the
+        // listener, which re-applies the (idempotent) schedule/cancel.
+        if (enableSwitch.isChecked != settings.enabled) {
+            enableSwitch.isChecked = settings.enabled
+        }
         refresh()
         // If we sent the user to system Settings for an all-time location
         // grant, this fires on their return. Confirm grant or revert cleanly.
@@ -287,6 +299,18 @@ class MainActivity : AppCompatActivity() {
             !HomeWifi.shouldPlay(this, settings)     -> getString(R.string.status_not_home)
             else                                     -> getString(R.string.status_will_play)
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return if (item.itemId == R.id.action_info) {
+            startActivity(Intent(this, InfoActivity::class.java))
+            true
+        } else super.onOptionsItemSelected(item)
     }
 
     private fun ringerMode(): Int =
