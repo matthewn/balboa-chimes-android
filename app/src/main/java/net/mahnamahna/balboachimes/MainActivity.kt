@@ -48,8 +48,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeSwitch: MaterialSwitch
     private lateinit var homeSsidLayout: TextInputLayout
     private lateinit var homeSsidInput: TextInputEditText
-    private lateinit var startButton: Button
-    private lateinit var endButton: Button
+    private lateinit var quietStartLayout: TextInputLayout
+    private lateinit var quietStartInput: TextInputEditText
+    private lateinit var quietEndLayout: TextInputLayout
+    private lateinit var quietEndInput: TextInputEditText
     private lateinit var testButton: Button
     private lateinit var nextLabel: TextView
     private lateinit var statusLabel: TextView
@@ -145,8 +147,10 @@ class MainActivity : AppCompatActivity() {
         homeSwitch    = findViewById(R.id.switch_home)
         homeSsidLayout = findViewById(R.id.input_home_ssid_layout)
         homeSsidInput = findViewById(R.id.input_home_ssid)
-        startButton   = findViewById(R.id.btn_quiet_start)
-        endButton     = findViewById(R.id.btn_quiet_end)
+        quietStartLayout = findViewById(R.id.input_quiet_start_layout)
+        quietStartInput  = findViewById(R.id.input_quiet_start)
+        quietEndLayout   = findViewById(R.id.input_quiet_end_layout)
+        quietEndInput    = findViewById(R.id.input_quiet_end)
         nextLabel     = findViewById(R.id.label_next)
         statusLabel   = findViewById(R.id.label_status)
         testButton    = findViewById(R.id.btn_test)
@@ -200,8 +204,15 @@ class MainActivity : AppCompatActivity() {
             updateStatusLabel()
         }
 
-        startButton.setOnClickListener { pickTime(settings.quietStartMin) { settings.quietStartMin = it; refresh() } }
-        endButton.setOnClickListener   { pickTime(settings.quietEndMin)   { settings.quietEndMin   = it; refresh() } }
+        // EditTexts are non-editable (focusable=false in XML) but still receive
+        // clicks; the end-icon needs its own listener since it sits outside the
+        // EditText's hit area.
+        val pickStart = { pickTime(settings.quietStartMin) { settings.quietStartMin = it; refresh() } }
+        val pickEnd   = { pickTime(settings.quietEndMin)   { settings.quietEndMin   = it; refresh() } }
+        quietStartInput.setOnClickListener { pickStart() }
+        quietEndInput.setOnClickListener   { pickEnd() }
+        quietStartLayout.setEndIconOnClickListener { pickStart() }
+        quietEndLayout.setEndIconOnClickListener   { pickEnd() }
 
         testButton.setOnClickListener {
             // Respect the home-Wi-Fi gate so the test surfaces the same
@@ -263,10 +274,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        startButton.text = getString(R.string.start_label, fmt(settings.quietStartMin))
-        endButton.text   = getString(R.string.end_label,   fmt(settings.quietEndMin))
-        startButton.isEnabled = settings.quietEnabled
-        endButton.isEnabled   = settings.quietEnabled
+        quietStartInput.setText(fmt(settings.quietStartMin))
+        quietEndInput.setText(fmt(settings.quietEndMin))
+        quietStartLayout.isEnabled = settings.quietEnabled
+        quietEndLayout.isEnabled   = settings.quietEnabled
 
         // Sub-controls under the master toggle are dimmed when chimes are
         // off — including the home-Wi-Fi gating, which is meaningless when

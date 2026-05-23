@@ -22,8 +22,8 @@
     <string name="bg_location_open_app_settings">Android won\'t prompt for this again. Open the app\'s info screen, then tap Permissions → Location, and pick \"Allow all the time\".</string>
     <string name="bg_location_open_settings_btn">Open settings</string>
     <string name="enable_quiet">Quiet hours</string>
-    <string name="start_label">Quiet from: %1$s</string>
-    <string name="end_label">Quiet until: %1$s</string>
+    <string name="quiet_start_time">Start time</string>
+    <string name="quiet_end_time">End time</string>
     <string name="test_chime">Play test chimes</string>
     <string name="next_chime">Next chime: %1$s</string>
     <string name="chimes_off">Chimes are off</string>

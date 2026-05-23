@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -9,8 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorSurface"
-        app:title="@string/app_name"
-        xmlns:app="http://schemas.android.com/apk/res-auto"/>
+        app:title="@string/app_name"/>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -108,21 +108,54 @@
             android:paddingVertical="8dp"
             android:paddingTop="16dp"/>
 
-        <Button
-            android:id="@+id/btn_quiet_start"
-            style="?attr/materialButtonOutlinedStyle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
             android:layout_marginTop="8dp"
-            android:textColor="?android:attr/textColorPrimary"/>
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_quiet_end"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="?android:attr/textColorPrimary"/>
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/input_quiet_start_layout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/quiet_start_time"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_schedule">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input_quiet_start"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:inputType="none"
+                    android:maxLines="1"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/input_quiet_end_layout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:hint="@string/quiet_end_time"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/ic_schedule">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/input_quiet_end"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:inputType="none"
+                    android:maxLines="1"/>
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
         <Button
             android:id="@+id/btn_test"
