@@ -74,14 +74,15 @@ class ChimeReceiver : BroadcastReceiver() {
 
     /** Build the list of raw resource IDs to play for the given local time. */
     private fun sequenceFor(time: LocalTime, settings: Settings): List<Int> {
-        // Round to the nearest scheduled minute so that small AlarmManager
-        // drift (a few seconds) doesn't make us play nothing.
+        // Round down to the scheduled minute we were woken for. Exact alarms
+        // fire at-or-after their trigger, never early, so a late wake of a few
+        // minutes lands just past its quarter; map it back. (:53..:59 can't
+        // occur — it would require an early fire — so there's no wrap case.)
         val minute = when {
             time.minute < 8        -> 0
             time.minute < 23       -> 15
             time.minute < 38       -> 30
-            time.minute < 53       -> 45
-            else                   -> 0   // :53..:59 -> treat as upcoming :00
+            else                   -> 45
         }
 
         return when (minute) {
