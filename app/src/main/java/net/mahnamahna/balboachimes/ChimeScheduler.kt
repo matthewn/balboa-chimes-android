@@ -61,11 +61,6 @@ object ChimeScheduler {
         }
     }
 
-    fun cancel(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.cancel(pendingIntent(context))
-    }
-
     private fun pendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, ChimeReceiver::class.java).apply {
             action = ChimeReceiver.ACTION_CHIME

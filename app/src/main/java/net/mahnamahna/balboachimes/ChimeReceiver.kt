@@ -13,10 +13,10 @@ import java.time.LocalTime
  * schedules the next alarm.
  *
  * Schedule:
- *   :00 -> top.m4a, then ding.m4a × N (N = hour on a 12-hour clock, 12 at noon/midnight)
- *   :15 -> quarter_past.m4a
- *   :30 -> half_past.m4a
- *   :45 -> quarter_till.m4a
+ *   :00 -> top.wav, then ding.wav × N (N = hour on a 12-hour clock, 12 at noon/midnight)
+ *   :15 -> quarter_past.wav
+ *   :30 -> half_past.wav
+ *   :45 -> quarter_till.wav
  */
 class ChimeReceiver : BroadcastReceiver() {
 

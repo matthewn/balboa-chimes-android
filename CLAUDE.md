@@ -5,10 +5,10 @@ device's own audio output.
 
 ## Spec
 
-- :00 — plays `top.m4a`, then `ding.m4a` N times (12-hour clock, noon/midnight = 12)
-- :15 — `quarter_past.m4a`
-- :30 — `half_past.m4a`
-- :45 — `quarter_till.m4a`
+- :00 — plays `top.wav`, then `ding.wav` N times (12-hour clock, noon/midnight = 12)
+- :15 — `quarter_past.wav`
+- :30 — `half_past.wav`
+- :45 — `quarter_till.wav`
 
 User-configurable behavior:
 
@@ -25,11 +25,16 @@ Other behavior:
   like a ringtone
 - While a scheduled chime sequence is playing, posts a silent notification
   with a "Stop chimes" action so the user can silence it without the app open
-- Test button plays a noon-strike sequence (top + 12 dings) and respects the
-  home-Wi-Fi gate
-- Status line in the UI reflects what would happen right now: "Chimes will
-  play", "Vibrate mode — chimes will be silent", "Not on home Wi-Fi — chimes
-  will be silent", etc.; updates live on ringer / network / setting changes
+- Test button plays a noon-strike sequence (top + 12 dings) and deliberately
+  ignores every on-screen option (master switch, per-clip toggles, quiet
+  hours, home-Wi-Fi gate) so it always plays; it still respects the device
+  ringer mode, which is a system setting rather than an in-app option
+- Single status line in the UI reflects what would happen right now: when
+  chimes will play it says so and when ("Chimes will play next at 3:45 PM");
+  otherwise it gives the reason ("In quiet hours — chimes will not play",
+  "Vibrate mode — chimes will not play", "Not on home Wi-Fi — chimes will not
+  play", "No chimes selected — nothing will play", "Chimes are off"); updates
+  live on ringer / network / setting changes
 
 ## Scheduling model
 

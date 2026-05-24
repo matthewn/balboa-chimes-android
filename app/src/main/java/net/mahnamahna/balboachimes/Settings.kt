@@ -36,22 +36,22 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_QUIET_ENABLED, true)
         set(value) = prefs.edit().putBoolean(KEY_QUIET_ENABLED, value).apply()
 
-    /** Play `top.m4a` at the top of the hour. */
+    /** Play `top.wav` at the top of the hour. */
     var playTop: Boolean
         get() = prefs.getBoolean(KEY_PLAY_TOP, true)
         set(value) = prefs.edit().putBoolean(KEY_PLAY_TOP, value).apply()
 
-    /** Toll the hour with `ding.m4a` × N at the top of the hour. */
+    /** Toll the hour with `ding.wav` × N at the top of the hour. */
     var playHourToll: Boolean
         get() = prefs.getBoolean(KEY_PLAY_HOUR_TOLL, true)
         set(value) = prefs.edit().putBoolean(KEY_PLAY_HOUR_TOLL, value).apply()
 
-    /** Play `half_past.m4a` at :30. */
+    /** Play `half_past.wav` at :30. */
     var playHalf: Boolean
         get() = prefs.getBoolean(KEY_PLAY_HALF, true)
         set(value) = prefs.edit().putBoolean(KEY_PLAY_HALF, value).apply()
 
-    /** Play `quarter_past.m4a` at :15 and `quarter_till.m4a` at :45. */
+    /** Play `quarter_past.wav` at :15 and `quarter_till.wav` at :45. */
     var playQuarter: Boolean
         get() = prefs.getBoolean(KEY_PLAY_QUARTER, true)
         set(value) = prefs.edit().putBoolean(KEY_PLAY_QUARTER, value).apply()
