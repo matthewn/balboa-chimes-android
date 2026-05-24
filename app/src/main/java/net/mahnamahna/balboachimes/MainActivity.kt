@@ -215,13 +215,12 @@ class MainActivity : AppCompatActivity() {
         quietEndLayout.setEndIconOnClickListener   { pickEnd() }
 
         testButton.setOnClickListener {
-            // Respect the home-Wi-Fi gate so the test surfaces the same
-            // behavior a scheduled chime would. The status label above
-            // already explains why playback was skipped.
-            if (!HomeWifi.shouldPlay(this, settings)) return@setOnClickListener
-            // Mirror a noon/midnight strike, and post the same playback
-            // notification a scheduled chime would — so the test exercises
-            // that path too. Stopping happens via the notification action.
+            // The test button deliberately ignores every on-screen setting
+            // (master switch, per-clip toggles, quiet hours, home-Wi-Fi gate)
+            // so pressing it always plays. Mirror a noon/midnight strike, and
+            // post the same playback notification a scheduled chime would — so
+            // the test exercises that path too. Stopping happens via the
+            // notification action.
             val testSequence = buildList {
                 add(R.raw.top)
                 repeat(12) { add(R.raw.ding) }
