@@ -36,17 +36,10 @@
                 android:padding="16dp">
 
                 <TextView
-                    android:id="@+id/label_next"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBody1"
-                    android:paddingBottom="4dp"/>
-
-                <TextView
                     android:id="@+id/label_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBody2"/>
+                    android:textAppearance="?attr/textAppearanceBody1"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

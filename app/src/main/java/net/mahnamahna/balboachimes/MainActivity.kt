@@ -53,11 +53,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var quietEndLayout: TextInputLayout
     private lateinit var quietEndInput: TextInputEditText
     private lateinit var testButton: Button
-    private lateinit var nextLabel: TextView
     private lateinit var statusLabel: TextView
 
     private val timeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
-    private val nextChimeFormatter = DateTimeFormatter.ofPattern("EEE h:mm a", Locale.getDefault())
 
     // Session-scoped tracker for the background-location permission staircase.
     // Set to true only when we navigate the user away from our activity to
@@ -151,7 +149,6 @@ class MainActivity : AppCompatActivity() {
         quietStartInput  = findViewById(R.id.input_quiet_start)
         quietEndLayout   = findViewById(R.id.input_quiet_end_layout)
         quietEndInput    = findViewById(R.id.input_quiet_end)
-        nextLabel     = findViewById(R.id.label_next)
         statusLabel   = findViewById(R.id.label_status)
         testButton    = findViewById(R.id.btn_test)
 
@@ -293,29 +290,25 @@ class MainActivity : AppCompatActivity() {
         homeSsidLayout.isEnabled = homeFieldEnabled
         homeSsidInput.isEnabled  = homeFieldEnabled
 
-        val next = if (settings.enabled)
-            ChimeScheduler.nextScheduledChime(LocalDateTime.now(), settings) else null
-        nextLabel.text = if (next != null)
-            getString(R.string.next_chime, next.format(nextChimeFormatter))
-        else
-            getString(R.string.chimes_off)
-
         updateStatusLabel()
     }
 
     /**
-     * Walk the gates a scheduled chime would hit, in roughly the order they're
-     * checked, and surface the first one that would prevent playback. Falls
-     * through to "Chimes will play" if every gate passes.
+     * Single status line: walk the gates a scheduled chime would hit, in
+     * roughly the order they're checked, and surface the first one that would
+     * prevent playback. If every gate passes, announce that chimes will play
+     * and when the next one lands.
      */
     private fun updateStatusLabel() {
+        val next = ChimeScheduler.nextScheduledChime(LocalDateTime.now(), settings)
         statusLabel.text = when {
             !settings.enabled               -> getString(R.string.chimes_off)
             isRingerSilent()                -> getString(R.string.status_silent)
             isRingerVibrate()               -> getString(R.string.status_vibrate)
             settings.isInQuietHours(LocalTime.now()) -> getString(R.string.status_quiet)
             !HomeWifi.shouldPlay(this, settings)     -> getString(R.string.status_not_home)
-            else                                     -> getString(R.string.status_will_play)
+            next == null                             -> getString(R.string.status_no_clips)
+            else -> getString(R.string.status_will_play, next.format(timeFormatter))
         }
     }
 

@@ -10,7 +10,7 @@
     <string name="play_hour">Toll the hour</string>
     <string name="play_half">Play half hour chimes</string>
     <string name="play_quarter">Play quarter hour chimes</string>
-    <string name="only_at_home">Only chime when on home Wi-Fi</string>
+    <string name="only_at_home">Chime only when on home Wi-Fi</string>
     <string name="home_ssid_hint">Home network name (SSID)</string>
     <string name="home_needs_android_13">Home Wi-Fi check requires Android 13 or newer.</string>
     <string name="home_needs_permission">Permission denied — home Wi-Fi check disabled.</string>
@@ -25,16 +25,16 @@
     <string name="quiet_start_time">Start time</string>
     <string name="quiet_end_time">End time</string>
     <string name="test_chime">Play test chimes</string>
-    <string name="next_chime">Next chime: %1$s</string>
     <string name="chimes_off">Chimes are off</string>
     <string name="notification_channel_name">Chime playback</string>
     <string name="notification_channel_desc">Lets you stop a chime that\'s currently playing.</string>
     <string name="notification_playing_title">Balboa Chimes</string>
     <string name="notification_stop">Stop chimes</string>
-    <string name="status_will_play">Chimes will play</string>
-    <string name="status_silent">Silent mode — chimes will be silent</string>
-    <string name="status_vibrate">Vibrate mode — chimes will be silent</string>
-    <string name="status_quiet">In quiet hours — chimes will be silent</string>
-    <string name="status_not_home">Not on home Wi-Fi — chimes will be silent</string>
+    <string name="status_will_play">Chimes will play next at %1$s</string>
+    <string name="status_no_clips">No chimes selected — nothing will play</string>
+    <string name="status_silent">Silent mode — chimes will not play</string>
+    <string name="status_vibrate">Vibrate mode — chimes will not play</string>
+    <string name="status_quiet">In quiet hours — chimes will not play</string>
+    <string name="status_not_home">Not on home Wi-Fi — chimes will not play</string>
     <string name="tile_label">Balboa Chimes</string>
 </resources>
