@@ -15,9 +15,19 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file(project.property("BALBOA_STORE_FILE") as String)
+            storePassword = project.property("BALBOA_STORE_PASSWORD") as String
+            keyAlias = project.property("BALBOA_KEY_ALIAS") as String
+            keyPassword = project.property("BALBOA_KEY_PASSWORD") as String
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
