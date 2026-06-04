@@ -222,7 +222,7 @@ class MainActivity : AppCompatActivity() {
                 add(R.raw.top)
                 repeat(12) { add(R.raw.ding) }
             }
-            ChimePlayer.playSequence(this, testSequence, showNotification = true) { }
+            ChimeService.start(this, testSequence)
         }
 
         ensureExactAlarmPermission()

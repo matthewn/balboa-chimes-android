@@ -43,7 +43,6 @@ Other behavior:
 - Exactly one alarm scheduled at a time; re-armed inside `ChimeReceiver`
   after each fire so we naturally pick up settings changes
 - `BootReceiver` re-arms on reboot, app update, time-set, timezone-changed
-- No foreground service
 
 ## Architecture
 
@@ -51,11 +50,17 @@ Other behavior:
 - `ChimeScheduler.kt` — AlarmManager booking; computes the next quarter-hour
 - `ChimePlayer.kt` — Gapless MediaPlayer chain via `setNextMediaPlayer`,
   tagged `USAGE_NOTIFICATION` so it mixes with media and routes to the active
-  output; checks `AudioManager.ringerMode` before and during playback; owns
-  the "Balboa Chimes — playing" notification and the `ACTION_STOP` broadcast
-  contract
+  output; checks `AudioManager.ringerMode` before and during playback; holds
+  the partial wake lock for the sequence
+- `ChimeService.kt` — short-lived foreground service that owns a sequence's
+  lifetime: posts the "Balboa Chimes — playing" notification (with the
+  `ACTION_STOP` action), drives `ChimePlayer`, and stops itself when playback
+  ends. Keeps the process alive past the firing receiver's brief window so the
+  long noon strike can't be killed mid-play, orphaning the notification
 - `ChimeReceiver.kt` — fires at each quarter; checks enabled / quiet / home,
-  picks the sequence, hands to `ChimePlayer`, and re-arms via `ChimeScheduler`
+  picks the sequence, hands to `ChimeService`, and re-arms via
+  `ChimeScheduler`; also handles the `ACTION_STOP` broadcast by stopping
+  `ChimePlayer`
 - `BootReceiver.kt` — re-schedules on boot / update / time / timezone change
 - `HomeWifi.kt` — reads connected SSID via `WifiManager.getConnectionInfo()`;
   see the wifi-ssid-redaction memory for why this path and not the modern
@@ -70,6 +75,9 @@ Other behavior:
 - `RECEIVE_BOOT_COMPLETED` — re-arm alarms after reboot
 - `SCHEDULE_EXACT_ALARM` (API 31–32) / `USE_EXACT_ALARM` (API 33+) — exact wake
 - `POST_NOTIFICATIONS` (API 33+) — the playback notification with Stop action
+- `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — run the chime
+  sequence in a foreground service (type `mediaPlayback`) so playback outlives
+  the firing receiver
 - `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` — for SSID lookup
 - `NEARBY_WIFI_DEVICES` (API 33+) — required for any Wi-Fi info on modern API
 - `ACCESS_FINE_LOCATION` — Android 14+ redacts SSID without this, even when

@@ -20,6 +20,13 @@
          in-app test button use this path. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- A chime sequence plays inside a foreground service so the process
+         (and its playing notification) survives past the firing receiver's
+         brief lifetime; the noon strike alone runs ~35s. The mediaPlayback
+         type matches the audio playback the service performs. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!-- "Only at home" gating: read the SSID of the currently-connected Wi-Fi
          network and compare against the user-configured home SSID.
          ACCESS_FINE_LOCATION is required because Android 14+ unconditionally
@@ -64,6 +71,13 @@
         <receiver
             android:name=".ChimeReceiver"
             android:exported="false" />
+
+        <!-- Plays a chime sequence in the foreground so playback and its
+             notification outlive the firing receiver. -->
+        <service
+            android:name=".ChimeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Quick Settings tile mirroring the master "Play chimes" toggle.
              The BIND_QUICK_SETTINGS_TILE permission and ACTION_QS_TILE

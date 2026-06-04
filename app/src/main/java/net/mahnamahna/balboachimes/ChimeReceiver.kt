@@ -9,7 +9,7 @@ import java.time.LocalTime
 
 /**
  * Fired by AlarmManager at each quarter-hour boundary. Decides what to play
- * for this particular minute, hands the sequence off to ChimePlayer, then
+ * for this particular minute, hands the sequence off to ChimeService, then
  * schedules the next alarm.
  *
  * Schedule:
@@ -27,48 +27,38 @@ class ChimeReceiver : BroadcastReceiver() {
         }
         if (intent.action != ACTION_CHIME) return
 
-        // goAsync lets us keep the receiver alive past onReceive() while
-        // MediaPlayer runs. We MUST call finish() exactly once or the system
-        // will eventually kill the process.
-        val pending = goAsync()
-
         try {
             val settings = Settings(context.applicationContext)
             val now = LocalDateTime.now()
             Log.d(TAG, "Chime fired at $now")
 
             // Always reschedule the next one, regardless of whether we play.
-            // Do it before play so we can't miss the next quarter if playback
-            // takes a while or the process is killed.
+            // Do it first so we can't miss the next quarter if anything below
+            // throws or the process is killed.
             ChimeScheduler.scheduleNext(context)
 
             if (!settings.enabled) {
-                Log.d(TAG, "Disabled; not playing")
-                pending.finish(); return
+                Log.d(TAG, "Disabled; not playing"); return
             }
             if (settings.isInQuietHours(now.toLocalTime())) {
-                Log.d(TAG, "In quiet hours; not playing")
-                pending.finish(); return
+                Log.d(TAG, "In quiet hours; not playing"); return
             }
             if (!HomeWifi.shouldPlay(context, settings)) {
-                Log.d(TAG, "Not on home Wi-Fi; not playing")
-                pending.finish(); return
+                Log.d(TAG, "Not on home Wi-Fi; not playing"); return
             }
 
             val sequence = sequenceFor(now.toLocalTime(), settings)
             if (sequence.isEmpty()) {
                 // Either the user has all chimes for this minute turned off,
                 // or AlarmManager woke us at an unscheduled minute (clock skew).
-                Log.d(TAG, "No sequence for minute=${now.minute}; skipping")
-                pending.finish(); return
+                Log.d(TAG, "No sequence for minute=${now.minute}; skipping"); return
             }
 
-            ChimePlayer.playSequence(context, sequence, showNotification = true) {
-                pending.finish()
-            }
+            // Hand off to a foreground service so playback (and the cleanup of
+            // its notification) survives past the receiver's short lifetime.
+            ChimeService.start(context, sequence)
         } catch (t: Throwable) {
             Log.e(TAG, "Receiver error", t)
-            pending.finish()
         }
     }
 

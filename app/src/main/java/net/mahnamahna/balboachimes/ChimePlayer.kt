@@ -1,18 +1,11 @@
 package net.mahnamahna.balboachimes
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.os.Build
 import android.os.PowerManager
 import android.util.Log
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 
 /**
  * Plays a sequence of audio clips back-to-back. We tag the stream as
@@ -42,12 +35,8 @@ import androidx.core.app.NotificationManagerCompat
  * Only one sequence runs at a time: starting a new one cancels any in-flight
  * playback first. Callers can also cancel explicitly via [stop].
  *
- * When [playSequence] is invoked with `showNotification = true`, a silent
- * (no-sound, no-vibrate) notification with a "Stop chimes" action is posted
- * for the lifetime of the sequence so the user can silence playback without
- * opening the app. Both scheduled chimes and the in-app test button pass
- * true — the test exercises the same notification path on purpose, so a
- * user can verify the Stop-chimes affordance without waiting for a real fire.
+ * The "playing" notification and process lifetime are owned by [ChimeService],
+ * which is the only caller of [playSequence].
  */
 object ChimePlayer {
     private const val TAG = "ChimePlayer"
@@ -56,16 +45,6 @@ object ChimePlayer {
     // current clips); 90s leaves comfortable headroom for slower devices and
     // any future re-recording without risking a Doze-induced cutoff.
     private const val WAKELOCK_TIMEOUT_MS = 90_000L
-
-    // Bumped from "balboa_chime_playback" to lift the channel out of the
-    // shade's "Silent notifications" group: that grouping is driven by
-    // IMPORTANCE_LOW, and channel importance can only be changed via a new
-    // channel ID (or by the user in system settings). The old channel is
-    // proactively deleted in ensureNotificationChannel.
-    private const val CHANNEL_ID = "balboa_chime_playback_v2"
-    private const val LEGACY_CHANNEL_ID = "balboa_chime_playback"
-    private const val NOTIFICATION_ID = 4242
-    private const val REQUEST_CODE_STOP = 1002
 
     private val activePlayers = mutableListOf<MediaPlayer>()
     private var activeFinish: (() -> Unit)? = null
@@ -89,18 +68,13 @@ object ChimePlayer {
 
     /**
      * @param resIds Raw resource IDs to play in order (e.g. [R.raw.top, R.raw.ding, R.raw.ding, R.raw.ding]).
-     * @param showNotification Post a "Balboa Chimes" notification with a Stop
-     *                         action for the duration of the sequence. Both
-     *                         scheduled chimes and the in-app test currently
-     *                         pass true.
      * @param onDone Invoked on the main thread after the last clip finishes or
-     *               if playback is skipped/aborted. Use it to release any
-     *               broadcast wake lock the caller holds.
+     *               if playback is skipped/aborted. [ChimeService] uses it to
+     *               tear down its foreground notification and stop itself.
      */
     fun playSequence(
         context: Context,
         resIds: List<Int>,
-        showNotification: Boolean,
         onDone: () -> Unit
     ) {
         if (isPlaying()) stop()
@@ -150,13 +124,9 @@ object ChimePlayer {
             players[i].setNextMediaPlayer(players[i + 1])
         }
 
-        if (showNotification) postPlayingNotification(context.applicationContext)
-
         activePlayers.addAll(players)
-        val appContext = context.applicationContext
         val finish: () -> Unit = {
             if (wl.isHeld) wl.release()
-            if (showNotification) cancelPlayingNotification(appContext)
             activeFinish = null
             onDone()
         }
@@ -178,61 +148,5 @@ object ChimePlayer {
         }
 
         players[0].start()
-    }
-
-    private fun ensureNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        // Drop the v1 channel from system settings so it doesn't show up as
-        // an unused legacy entry.
-        nm.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(R.string.notification_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            description = context.getString(R.string.notification_channel_desc)
-            // Keep it actually silent even though the importance is DEFAULT —
-            // DEFAULT just gets us out of the shade's "Silent" group; we
-            // still don't want a sound or buzz.
-            setSound(null, null)
-            enableVibration(false)
-            enableLights(false)
-            setShowBadge(false)
-        }
-        nm.createNotificationChannel(channel)
-    }
-
-    private fun postPlayingNotification(context: Context) {
-        ensureNotificationChannel(context)
-        val stopIntent = Intent(context, ChimeReceiver::class.java).apply {
-            action = ChimeReceiver.ACTION_STOP
-        }
-        val stopPi = PendingIntent.getBroadcast(
-            context, REQUEST_CODE_STOP, stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_chime)
-            .setContentTitle(context.getString(R.string.notification_playing_title))
-            .setOngoing(true)
-            // DEFAULT priority keeps the notification in the main group on
-            // pre-Oreo devices; on Oreo+ the channel importance governs.
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .addAction(R.drawable.ic_chime, context.getString(R.string.notification_stop), stopPi)
-            .build()
-        try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notif)
-        } catch (se: SecurityException) {
-            // POST_NOTIFICATIONS denied on Android 13+. Playback still works;
-            // user just doesn't get the silence-it shortcut.
-            Log.w(TAG, "Notification post denied", se)
-        }
-    }
-
-    private fun cancelPlayingNotification(context: Context) {
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
     }
 }
