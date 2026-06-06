@@ -1,7 +1,10 @@
 package net.mahnamahna.balboachimes
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.util.Log
 
 /**
@@ -63,5 +66,25 @@ object HomeWifi {
         if (!settings.onlyAtHome) return true
         val target = settings.homeSsid.takeIf { it.isNotBlank() } ?: return false
         return currentSsid(context) == target
+    }
+
+    /**
+     * Whether the "home Wi-Fi only" mode can actually function right now:
+     * Android 13+, all three SSID-read permissions granted (the same set
+     * MainActivity's staircase requests), and a configured SSID. The QS tile
+     * uses this to decide whether to offer HOME_ONLY in its cycle — offering a
+     * mode that would silently never chime is a footgun.
+     */
+    fun homeGatingUsable(context: Context, settings: Settings): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        val required = arrayOf(
+            Manifest.permission.NEARBY_WIFI_DEVICES,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        )
+        if (required.any {
+                context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+            }) return false
+        return settings.homeSsid.isNotBlank()
     }
 }

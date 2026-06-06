@@ -68,6 +68,11 @@ Other behavior:
 - `MainActivity.kt` — settings UI, runtime-permission staircases (foreground +
   background location for home-Wi-Fi gating, POST_NOTIFICATIONS for the
   playback notification), live-updating status line
+- `ChimesTileService.kt` — Quick Settings tile that cycles Off → On → Home
+  Wi-Fi only on tap. There's no real tri-state QS tile, so both "on" modes
+  render `STATE_ACTIVE` and differ by icon + subtitle (API 29+); the home mode
+  is dropped from the cycle when `HomeWifi.homeGatingUsable` is false. Reads/
+  writes the `Settings.chimeMode` tri-state derived from `enabled` + `onlyAtHome`
 
 ## Permissions used
 

@@ -79,10 +79,11 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- Quick Settings tile mirroring the master "Play chimes" toggle.
-             The BIND_QUICK_SETTINGS_TILE permission and ACTION_QS_TILE
-             intent filter are what tell the system to expose this as a
-             user-addable tile in the QS drawer. -->
+        <!-- Quick Settings tile that cycles Off → On → Home Wi-Fi only on tap
+             (the home mode is skipped when it can't function). The
+             BIND_QUICK_SETTINGS_TILE permission and ACTION_QS_TILE intent
+             filter are what tell the system to expose this as a user-addable
+             tile in the QS drawer. -->
         <service
             android:name=".ChimesTileService"
             android:exported="true"

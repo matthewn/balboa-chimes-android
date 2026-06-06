@@ -5,6 +5,15 @@ import android.content.SharedPreferences
 import java.time.LocalTime
 
 /**
+ * Tri-state view the Quick Settings tile cycles through, derived from the two
+ * independent booleans [Settings.enabled] and [Settings.onlyAtHome]:
+ *   - OFF       — master off
+ *   - ON        — master on, chime everywhere
+ *   - HOME_ONLY — master on, gated on home Wi-Fi
+ */
+enum class ChimeMode { OFF, ON, HOME_ONLY }
+
+/**
  * Thin wrapper around SharedPreferences for the app's persistent state:
  *   - enabled: master on/off
  *   - quietStart / quietEnd / quietEnabled: the no-chime window (stored as
@@ -22,6 +31,24 @@ class Settings(context: Context) {
     var enabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLED, true)
         set(value) = prefs.edit().putBoolean(KEY_ENABLED, value).apply()
+
+    /**
+     * Tri-state mode over [enabled] + [onlyAtHome]. The getter is total over
+     * every combination; the setter writes both booleans so the in-app toggles
+     * stay consistent. Setting OFF leaves [onlyAtHome] untouched so a later ON
+     * cycle is deterministic via the explicit modes rather than a stale gate.
+     */
+    var chimeMode: ChimeMode
+        get() = when {
+            !enabled   -> ChimeMode.OFF
+            onlyAtHome -> ChimeMode.HOME_ONLY
+            else       -> ChimeMode.ON
+        }
+        set(value) = when (value) {
+            ChimeMode.OFF       -> { enabled = false }
+            ChimeMode.ON        -> { enabled = true; onlyAtHome = false }
+            ChimeMode.HOME_ONLY -> { enabled = true; onlyAtHome = true }
+        }
 
     /** Minutes since midnight, 0..1439. */
     var quietStartMin: Int
