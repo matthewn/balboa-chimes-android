@@ -1,0 +1,5 @@
+<resources>
+    <!-- Debug build installs alongside release (see applicationIdSuffix);
+         distinct label so the two are tellable apart on the launcher. -->
+    <string name="app_name">Balboa Chimes (debug)</string>
+</resources>

@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.alexvasilkov.gestures.GestureController
 import com.alexvasilkov.gestures.views.GestureImageView
@@ -27,6 +28,17 @@ class InfoActivity : AppCompatActivity() {
 
         val thumbnail = findViewById<ImageView>(R.id.image_tower)
         thumbnail.setOnClickListener { showFullImage(thumbnail) }
+
+        // License text is hidden by default; the toggle reveals/hides it.
+        val licenseToggle = findViewById<TextView>(R.id.license_toggle)
+        val licenseText = findViewById<TextView>(R.id.license_text)
+        licenseToggle.setOnClickListener {
+            val show = licenseText.visibility != View.VISIBLE
+            licenseText.visibility = if (show) View.VISIBLE else View.GONE
+            licenseToggle.setText(
+                if (show) R.string.info_license_hide else R.string.info_license_show
+            )
+        }
     }
 
     /**

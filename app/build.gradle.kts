@@ -11,8 +11,8 @@ android {
         applicationId = "net.mahnamahna.balboachimes"
         minSdk = 24          // Android 7.0; covers ~98% of devices
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     signingConfigs {
@@ -28,6 +28,13 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            // Distinct package so the debug build installs side-by-side with
+            // the signed release build (different signing keys otherwise
+            // block an in-place update). Independent settings/permissions.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
     compileOptions {

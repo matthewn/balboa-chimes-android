@@ -65,6 +65,26 @@
                 android:textAppearance="?attr/textAppearanceCaption"
                 android:textStyle="italic"/>
 
+            <TextView
+                android:id="@+id/license_toggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="@string/info_license_show"
+                android:textColor="?attr/colorPrimary"
+                android:textAppearance="?attr/textAppearanceButton"/>
+
+            <TextView
+                android:id="@+id/license_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                android:text="@string/info_license"
+                android:textAppearance="?attr/textAppearanceBody2"/>
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
