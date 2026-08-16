@@ -2,7 +2,9 @@
     <string name="app_name">Balboa Chimes</string>
     <string name="info_title">About</string>
     <string name="info_about">Balboa Chimes plays carillon-style chimes at times you specify. Its audio is a crude but serviceable recording of the chimes from the California Tower in Balboa Park in San Diego, California. Those chimes are produced by a Maas-Rowe carillon that has been in service since 1967.</string>
-    <string name="info_version">Version 1.2</string>
+    <!-- %1$s is the app's versionName, filled in at runtime from the package
+         info so this can never drift from build.gradle.kts. -->
+    <string name="info_version">Version %1$s</string>
     <string name="info_credit">Designed and crafted by Matthew E. Newton.</string>
     <string name="info_image_desc">The California Tower and Building in beautiful Balboa Park, San Diego.</string>
     <string name="info_license_show">Show license</string>

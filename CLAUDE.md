@@ -20,6 +20,9 @@ User-configurable behavior:
 Other behavior:
 
 - Respects device ringer mode (chimes skipped on vibrate or silent)
+- During a phone or VoIP call (`AudioManager.mode` is `MODE_IN_CALL` or
+  `MODE_IN_COMMUNICATION`) chimes play at a much reduced volume so they don't
+  drown out the other party in earphones
 - Audio mixes over media playback rather than ducking/pausing it; routes to
   the active output device (earbuds when connected) instead of dual-routing
   like a ringtone
@@ -50,7 +53,8 @@ Other behavior:
 - `ChimeScheduler.kt` — AlarmManager booking; computes the next quarter-hour
 - `ChimePlayer.kt` — Gapless MediaPlayer chain via `setNextMediaPlayer`,
   tagged `USAGE_NOTIFICATION` so it mixes with media and routes to the active
-  output; checks `AudioManager.ringerMode` before and during playback; holds
+  output; checks `AudioManager.ringerMode` before and during playback, and
+  `AudioManager.mode` at sequence start to dim in-call chimes; holds
   the partial wake lock for the sequence
 - `ChimeService.kt` — short-lived foreground service that owns a sequence's
   lifetime: posts the "Balboa Chimes — playing" notification (with the

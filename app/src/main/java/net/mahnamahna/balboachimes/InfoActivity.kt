@@ -26,6 +26,13 @@ class InfoActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { finish() }
 
+        // Single source of truth for the version is build.gradle.kts; read it
+        // back out of the installed package rather than duplicating it in a
+        // string resource. Picks up the debug build's "-debug" suffix too.
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        findViewById<TextView>(R.id.version_text).text =
+            getString(R.string.info_version, version)
+
         val thumbnail = findViewById<ImageView>(R.id.image_tower)
         thumbnail.setOnClickListener { showFullImage(thumbnail) }
 

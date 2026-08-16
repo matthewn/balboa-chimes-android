@@ -30,6 +30,11 @@ import android.util.Log
  * session. This avoids the audible drop-out (especially over Bluetooth) that
  * happens when each clip opens and closes its own session.
  *
+ * During a phone or VoIP call the chime is played at a much lower gain
+ * ([IN_CALL_VOLUME]): at full volume it drowns out the other party in
+ * earphones. The call check is a snapshot taken when the sequence starts, so a
+ * call that begins mid-chime won't dim the clips already queued.
+ *
  * We hold a partial wake lock so the device doesn't doze mid-sequence.
  *
  * Only one sequence runs at a time: starting a new one cancels any in-flight
@@ -45,6 +50,10 @@ object ChimePlayer {
     // current clips); 90s leaves comfortable headroom for slower devices and
     // any future re-recording without risking a Doze-induced cutoff.
     private const val WAKELOCK_TIMEOUT_MS = 90_000L
+
+    // Linear gain applied to each clip while a call is in progress. Low enough
+    // to sit well under a voice in earphones, loud enough to still be heard.
+    private const val IN_CALL_VOLUME = 0.12f
 
     private val activePlayers = mutableListOf<MediaPlayer>()
     private var activeFinish: (() -> Unit)? = null
@@ -87,6 +96,12 @@ object ChimePlayer {
             return
         }
 
+        // MODE_IN_CALL covers cellular calls; MODE_IN_COMMUNICATION covers VoIP
+        // (Zoom, Meet, WhatsApp, ...). Neither requires a permission to read.
+        val inCall = audio.mode == AudioManager.MODE_IN_CALL ||
+            audio.mode == AudioManager.MODE_IN_COMMUNICATION
+        if (inCall) Log.d(TAG, "Call in progress; chiming at reduced volume")
+
         // Keep the CPU awake for the duration of the sequence.
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wl = pm.newWakeLock(
@@ -109,6 +124,7 @@ object ChimePlayer {
                     ?: throw IllegalStateException("Missing raw resource $resId")
                 afd.use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
                 mp.prepare()                       // local raw, sync prepare is fine
+                if (inCall) mp.setVolume(IN_CALL_VOLUME, IN_CALL_VOLUME)
                 players.add(mp)
             }
         } catch (t: Throwable) {

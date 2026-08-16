@@ -11,8 +11,8 @@ android {
         applicationId = "net.mahnamahna.balboachimes"
         minSdk = 24          // Android 7.0; covers ~98% of devices
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {
